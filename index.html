@@ -10,7 +10,32 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Lock Screen -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2>MeetMind AI</h2>
+      <p class="lock-subtitle">Nhập mật khẩu để truy cập ứng dụng</p>
+      <form id="lockForm">
+        <div class="form-group">
+          <input type="password" id="lockPasswordInput" placeholder="Nhập mật khẩu..." autocomplete="current-password" required />
+        </div>
+        <label class="lock-remember">
+          <input type="checkbox" id="lockRemember" checked />
+          <span>Ghi nhớ trên thiết bị này</span>
+        </label>
+        <div class="lock-error" id="lockError" style="display: none;">Mật khẩu không đúng. Vui lòng thử lại.</div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">Mở khóa</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell" style="display: none;">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
@@ -48,6 +73,13 @@
           </svg>
           <span>Cài đặt Gemini API</span>
           <span class="api-status-dot" id="apiStatusDot" title="Chưa cấu hình API Key"></span>
+        </button>
+        <button class="btn-settings btn-lock" id="btnLockApp" title="Khóa màn hình ứng dụng">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Khóa ứng dụng</span>
         </button>
       </div>
     </aside>

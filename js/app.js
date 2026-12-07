@@ -2,6 +2,9 @@ import { MeetingRecorder } from './recorder.js';
 import { analyzeMeetingAudio } from './gemini.js';
 import { getSettings, saveSettings, saveMeeting, getAllMeetings, getMeetingById, deleteMeeting } from './storage.js';
 import { buildMarkdown, buildPlainText, downloadFile } from './exporter.js';
+import { initAuth, lockApp } from './auth.js';
+
+let appInitialized = false;
 
 // State
 let currentAudioBlob = null;
@@ -88,6 +91,12 @@ function bindEvents() {
   // Mobile sidebar
   el('btnToggleSidebar').addEventListener('click', () => {
     sidebar.classList.toggle('open');
+  });
+
+  // Lock App
+  el('btnLockApp').addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    lockApp();
   });
 
   // New Meeting
@@ -650,4 +659,9 @@ function formatFileDate() {
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-init();
+initAuth(() => {
+  if (!appInitialized) {
+    appInitialized = true;
+    init();
+  }
+});
