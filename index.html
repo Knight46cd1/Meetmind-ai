@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeetMind AI — Ghi âm & Tổng hợp Cuộc họp với Gemini</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </div>
+          <div>
+            <h1>MeetMind AI</h1>
+            <span class="badge-gemini">Gemini Audio</span>
+          </div>
+        </div>
+        <button class="btn-icon" id="btnNewMeeting" title="Cuộc họp mới">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-section-title">Lịch sử cuộc họp</div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">Chưa có cuộc họp nào được lưu.</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-settings" id="btnOpenSettings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Cài đặt Gemini API</span>
+          <span class="api-status-dot" id="apiStatusDot" title="Chưa cấu hình API Key"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon mobile-only" id="btnToggleSidebar" title="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h2 id="topbarTitle">Phiên họp mới</h2>
+        </div>
+        <div class="topbar-actions" id="exportActions" style="display: none;">
+          <button class="btn btn-ghost btn-sm" id="btnCopyMd" title="Sao chép Markdown">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copy MD
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnExportMd" title="Tải file Markdown">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            .MD
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnExportTxt" title="Tải file Text">
+            .TXT
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnPrintPdf" title="In hoặc Lưu PDF">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            In / PDF
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Area -->
+      <div class="workspace">
+        <!-- View 1: Recorder & Upload Studio -->
+        <section class="studio-card" id="studioSection">
+          <div class="studio-grid">
+            <!-- Left: Live Recorder -->
+            <div class="recorder-panel">
+              <div class="panel-header">
+                <h3>Ghi âm trực tiếp</h3>
+                <span class="rec-badge" id="recStatusBadge">Sẵn sàng</span>
+              </div>
+
+              <!-- Audio Source Selector -->
+              <div class="source-selector" id="sourceSelector">
+                <label class="source-option">
+                  <input type="radio" name="audioSource" value="mic" checked />
+                  <div class="source-card">
+                    <span class="source-title">Microphone</span>
+                    <span class="source-desc">Họp trực tiếp</span>
+                  </div>
+                </label>
+                <label class="source-option">
+                  <input type="radio" name="audioSource" value="system" />
+                  <div class="source-card">
+                    <span class="source-title">Tab / Hệ thống</span>
+                    <span class="source-desc">Meet, Zoom, Teams</span>
+                  </div>
+                </label>
+                <label class="source-option">
+                  <input type="radio" name="audioSource" value="both" />
+                  <div class="source-card">
+                    <span class="source-title">Mic + Hệ thống</span>
+                    <span class="source-desc">Họp Online (2 chiều)</span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Waveform & Timer -->
+              <div class="visualizer-box">
+                <canvas id="waveformCanvas" width="600" height="110"></canvas>
+                <div class="timer-overlay" id="recTimer">00:00:00</div>
+              </div>
+
+              <!-- Recorder Controls -->
+              <div class="recorder-controls">
+                <button class="btn btn-primary btn-lg" id="btnStartRec">
+                  <span class="dot-record"></span>
+                  Bắt đầu ghi âm
+                </button>
+                <button class="btn btn-secondary" id="btnPauseRec" style="display: none;">
+                  Tạm dừng
+                </button>
+                <button class="btn btn-accent" id="btnBookmark" style="display: none;" title="Đánh dấu mốc quan trọng">
+                  Đánh dấu mốc
+                </button>
+                <button class="btn btn-danger" id="btnStopRec" style="display: none;">
+                  Dừng & Xử lý
+                </button>
+              </div>
+
+              <!-- Live Bookmarks List -->
+              <div class="bookmarks-preview" id="bookmarksPreview" style="display: none;">
+                <div class="bookmarks-title">Mốc đã đánh dấu:</div>
+                <div class="bookmarks-chips" id="bookmarksChips"></div>
+              </div>
+            </div>
+
+            <!-- Right: Context & Upload -->
+            <div class="context-panel">
+              <div class="panel-header">
+                <h3>Thông tin & Tải file lên</h3>
+              </div>
+
+              <div class="form-group">
+                <label for="meetingTitleInput">Tên cuộc họp (tùy chọn)</label>
+                <input type="text" id="meetingTitleInput" placeholder="VD: Họp giao ban tuần 12 - Dự án Alpha" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="meetingLangSelect">Ngôn ngữ</label>
+                  <select id="meetingLangSelect">
+                    <option value="vi" selected>Tiếng Việt</option>
+                    <option value="vi-en">Song ngữ Việt - Anh</option>
+                    <option value="en">Tiếng Anh (English)</option>
+                    <option value="auto">Tự động nhận diện</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="speakerHintsInput">Người tham gia (nếu biết)</label>
+                  <input type="text" id="speakerHintsInput" placeholder="VD: Anh Minh, Chị Lan, Tuấn" />
+                </div>
+              </div>
+
+              <div class="upload-dropzone" id="uploadDropzone">
+                <input type="file" id="audioFileInput" accept="audio/*,video/webm,video/mp4" hidden />
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <p>Kéo thả file ghi âm vào đây hoặc <span>chọn file</span></p>
+                <small>Hỗ trợ MP3, WAV, M4A, WEBM, OGG (lên tới vài giờ)</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Audio Preview & Action Bar (when audio is ready) -->
+        <section class="audio-ready-bar" id="audioReadyBar" style="display: none;">
+          <div class="audio-player-wrap">
+            <audio id="audioPlayer" controls></audio>
+          </div>
+          <div class="audio-meta-actions">
+            <span class="file-info" id="audioFileInfo">recording.webm • 0 MB</span>
+            <button class="btn btn-ghost btn-sm" id="btnDownloadAudio">Tải audio</button>
+            <button class="btn btn-primary" id="btnAnalyzeGemini">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              Tổng hợp bằng Gemini
+            </button>
+          </div>
+        </section>
+
+        <!-- Processing State -->
+        <section class="processing-card" id="processingCard" style="display: none;">
+          <div class="spinner"></div>
+          <h3 id="processingTitle">Đang gửi âm thanh lên Gemini...</h3>
+          <p id="processingDesc">Quá trình phân tích giọng nói, phân biệt người nói và chia nội dung có thể mất 15–60 giây tùy độ dài cuộc họp.</p>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="processingProgress"></div>
+          </div>
+        </section>
+
+        <!-- View 2: Meeting Results -->
+        <section class="results-container" id="resultsContainer" style="display: none;">
+          <!-- Meeting Header -->
+          <div class="result-header-card">
+            <div class="result-title-row">
+              <h1 id="resTitle" contenteditable="true" title="Nhấn để sửa tiêu đề">Tiêu đề cuộc họp</h1>
+              <span class="res-date" id="resDate"></span>
+            </div>
+            <p class="res-summary" id="resSummary"></p>
+
+            <!-- Speakers Bar (Click to rename) -->
+            <div class="speakers-bar">
+              <span class="speakers-label">Người tham gia (nhấn để đổi tên):</span>
+              <div class="speakers-chips" id="speakersChips"></div>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="tabs-bar">
+            <button class="tab-btn active" data-tab="topics">Nội dung & Tóm tắt</button>
+            <button class="tab-btn" data-tab="transcript">Bản chép lời chi tiết</button>
+            <button class="tab-btn" data-tab="actions">Đầu việc cần làm (Action Items)</button>
+          </div>
+
+          <!-- Tab 1: Topics -->
+          <div class="tab-panel active" id="tab-topics">
+            <div class="topics-list" id="topicsList"></div>
+          </div>
+
+          <!-- Tab 2: Transcript -->
+          <div class="tab-panel" id="tab-transcript">
+            <div class="transcript-toolbar">
+              <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="transcriptSearch" placeholder="Tìm kiếm trong bản chép lời..." />
+              </div>
+              <select id="speakerFilter">
+                <option value="all">Tất cả người nói</option>
+              </select>
+              <select id="topicFilter">
+                <option value="all">Tất cả nội dung</option>
+              </select>
+            </div>
+            <div class="transcript-list" id="transcriptList"></div>
+          </div>
+
+          <!-- Tab 3: Action Items -->
+          <div class="tab-panel" id="tab-actions">
+            <div class="actions-table-wrap">
+              <table class="actions-table">
+                <thead>
+                  <tr>
+                    <th style="width: 40px;">#</th>
+                    <th>Công việc cần làm</th>
+                    <th style="width: 180px;">Người phụ trách</th>
+                    <th style="width: 150px;">Thời hạn</th>
+                  </tr>
+                </thead>
+                <tbody id="actionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Cài đặt Gemini API</h3>
+        <button class="btn-icon" id="btnCloseSettings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="apiKeyInput">Gemini API Key</label>
+          <div class="input-with-toggle">
+            <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+            <button type="button" class="btn-ghost btn-sm" id="btnToggleKey">Hiện</button>
+          </div>
+          <small class="help-text">
+            Key được lưu cục bộ trong trình duyệt của bạn (localStorage), không gửi đi đâu ngoài Google Gemini API.
+            Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="modelSelect">Model Gemini</label>
+          <select id="modelSelect">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng — Nhanh, chuẩn tiếng Việt)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Phân tích sâu, cuộc họp phức tạp)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Nhẹ, tốc độ cao)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnCancelSettings">Hủy</button>
+        <button class="btn btn-primary" id="btnSaveSettings">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Speaker Modal -->
+  <div class="modal-backdrop" id="renameModal" style="display: none;">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Đổi tên người nói</h3>
+        <button class="btn-icon" id="btnCloseRename">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="renameSpeakerInput">Tên hiển thị mới (sẽ cập nhật toàn bộ biên bản)</label>
+          <input type="text" id="renameSpeakerInput" placeholder="VD: Anh Minh (PM)" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnCancelRename">Hủy</button>
+        <button class="btn btn-primary" id="btnSaveRename">Cập nhật</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
